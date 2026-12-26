@@ -3,7 +3,7 @@ const { Client } = require('./client')
 function createClient(options) {
     const client = new Client({ port: 7551, ...options, delayedInit: true })
 
-    client.once('connect_allowed', () => connect(client))
+    client.once('ConnectAllowed', () => connect(client))
     client.init().catch((err) => {
         if (client._closed) return
         client.listenerCount('error') ? client.emit('error', err) : console.error(err)
@@ -13,7 +13,7 @@ function createClient(options) {
 }
 
 async function connect(client) {
-    client.once("ResourcePacksInfo", (p)=> {
+    client.once("ResourcePacksInfo", (p) => {
         client.write("ResourcePackClientResponse", {
             Response: "ResourcePackStackFinished",
             ResponseType: "ResourcePackStackFinished"
@@ -21,7 +21,7 @@ async function connect(client) {
 
         client.write("RequestChunkRadius", { ChunkRadius: 16, MaxChunkRadius: 8 });
     })
-    
+
     client.connect()
 }
 

@@ -129,7 +129,7 @@ class Client extends Connection {
 
         this.batch?.updateCompressionSettings(this)
 
-        this.emit('connect_allowed')
+        this.emit('ConnectAllowed')
     }
 
     connect() {
@@ -250,11 +250,11 @@ class Client extends Connection {
 
         try {
             connection?.close()
-        } catch {}
+        } catch { }
 
         try {
-            Promise.resolve(nethernet?.signalling?.destroy?.()).catch(() => {})
-        } catch {}
+            Promise.resolve(nethernet?.signalling?.destroy?.()).catch(() => { })
+        } catch { }
 
         this.removeAllListeners()
         this.status = ClientStatus.Disconnected

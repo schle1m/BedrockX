@@ -246,47 +246,49 @@ class NethernetJSONRPC extends EventEmitter {
             return
         }
 
-        switch (message.method) {
-            case "System_Pong_v1_0":
-                if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ id: message.id, result: null, jsonrpc: "2.0" }))
-                break
-            case "Signaling_ReceiveMessage_v1_0":
-                if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ id: message.id, result: null, jsonrpc: "2.0" }))
+        if (this.ws?.readyState === WebSocket.OPEN) {
+            switch (message.method) {
+                case "System_Pong_v1_0":
+                    this.ws.send(JSON.stringify({ id: message.id, result: null, jsonrpc: "2.0" }))
+                    break
+                case "Signaling_ReceiveMessage_v1_0":
+                    this.ws.send(JSON.stringify({ id: message.id, result: null, jsonrpc: "2.0" }))
 
-                const params = Array.isArray(message.params) ? message.params : message.params ? [message.params] : []
+                    const params = Array.isArray(message.params) ? message.params : message.params ? [message.params] : []
 
-                for (const param of params) {
-                    this.sendDeliveryNotification(param.From, param.Id)
+                    for (const param of params) {
+                        this.sendDeliveryNotification(param.From, param.Id)
 
-                    let signalMessage = param.Message
-                    let netherNetId
-                    try {
-                        const parsed = JSON.parse(param.Message)
+                        let signalMessage = param.Message
+                        let netherNetId
+                        try {
+                            const parsed = JSON.parse(param.Message)
 
-                        switch (parsed.method) {
-                            case "Signaling_WebRtc_v1_0":
-                                if (parsed.params?.message) signalMessage = parsed.params.message
-                                netherNetId = parsed.params?.netherNetId
-                                break
-                            case "Signaling_DeliveryNotification_V1_0":
-                                continue
+                            switch (parsed.method) {
+                                case "Signaling_WebRtc_v1_0":
+                                    if (parsed.params?.message) signalMessage = parsed.params.message
+                                    netherNetId = parsed.params?.netherNetId
+                                    break
+                                case "Signaling_DeliveryNotification_V1_0":
+                                    continue
+                            }
+                        } catch (e) {
+                            console.error(e)
                         }
-                    } catch (e) {
-                        console.error(e)
+
+                        if (String(signalMessage).includes("could not be delivered")) continue
+
+                        let signal = SignalStructure.fromString(signalMessage)
+                        signal.connectionId = BigInt(signal.connectionId)
+                        signal.networkId = netherNetId ?? this.networkId
+                        signal.serverNetworkId = param.From ?? this.serverNetworkId
+
+                        this.emit("signal", signal)
                     }
-
-                    if (String(signalMessage).includes("could not be delivered")) continue
-
-                    let signal = SignalStructure.fromString(signalMessage)
-                    signal.connectionId = BigInt(signal.connectionId)
-                    signal.networkId = netherNetId ?? this.networkId
-                    signal.serverNetworkId = param.From ?? this.serverNetworkId
-
-                    this.emit("signal", signal)
-                }
-                break
-            default:
-                break
+                    break
+                default:
+                    break
+            }
         }
     }
 

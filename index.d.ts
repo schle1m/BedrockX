@@ -262,7 +262,7 @@ export interface NethernetServerAdvertisement {
 }
 
 export const NethernetServerAdvertisement: {
-    new (options?: Partial<NethernetServerAdvertisement>): NethernetServerAdvertisement
+    new(options?: Partial<NethernetServerAdvertisement>): NethernetServerAdvertisement
     fromBuffer(buffer: Buffer): NethernetServerAdvertisement
 }
 
@@ -318,7 +318,7 @@ export interface ClientOptions extends Options {
 
 /** Lifecycle events emitted by a Client. */
 export interface ClientEvents {
-    connect_allowed: []
+    ConnectAllowed: []
     session: []
     status: [status: ClientStatus]
     error: [error: Error]
@@ -402,7 +402,7 @@ export interface Client extends ClientType {
 }
 
 export const Client: {
-    new (options: ClientOptions): Client
+    new(options: ClientOptions): Client
 }
 
 /** Events emitted by a connected Player. */
@@ -550,7 +550,7 @@ export interface Server extends EventEmitter {
 }
 
 export const Server: {
-    new (options?: ServerOptions): Server
+    new(options?: ServerOptions): Server
 }
 
 /** Events emitted by a RelayPlayer. */
@@ -589,7 +589,7 @@ export interface RelayPlayer extends Player {
 }
 
 export interface RelayPlayerConstructor {
-    new (server: Relay, conn: NethernetConnection): RelayPlayer
+    new(server: Relay, conn: NethernetConnection): RelayPlayer
 }
 
 /** Extra data returned by RelayDestination.prepare. */
@@ -715,7 +715,7 @@ export interface Relay extends Omit<RelayType, 'on' | 'once' | 'off' | 'emit' | 
 }
 
 export const Relay: {
-    new (options?: RelayOptions): Relay
+    new(options?: RelayOptions): Relay
 }
 
 export function createClient(options: ClientOptions): Client
